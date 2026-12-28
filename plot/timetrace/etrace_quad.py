@@ -275,7 +275,7 @@ fig.text(margin_x, 1 - margin_y, the_title,\
 for ax in axs.flatten():
     y1, y2 = ax.get_ylim()
     yvals = np.linspace(y1, y2, 100)
-    for time in kw.xvals:
+    for time in make_array(kw.xvals):
         ax.plot(time + np.zeros(100), yvals,'k--')
 
 # Get ticks everywhere
