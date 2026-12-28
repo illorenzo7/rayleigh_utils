@@ -147,7 +147,7 @@ if kw.titles is None:
 qgroup = get_quantity_group(kw.groupname, magnetism)
 totsig = qgroup.totsig
 
-if kw.groupname in ['torque']: # add two more terms at the top
+if kw.groupname in ['torque', 'indr', 'indt', 'indp']: # add two more terms at the top
     # time derivative of "field term"
     # and sum of force terms --- they should basically match up
     # but may not depending on sampling frequency
