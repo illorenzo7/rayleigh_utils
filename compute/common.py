@@ -5,6 +5,7 @@
 import numpy as np
 from scipy.interpolate import interp1d
 from scipy.integrate import simpson
+from scipy import signal
 import sys, os, pickle
 from string_to_num import string_to_number_or_array
 sys.path.append(os.environ['rapp'])
@@ -837,6 +838,12 @@ def my_infft(times, arr_fft, axis=0):
 
     # return the original array
     return arr_orig
+
+def lowpass_filter(times, arr, fcut, order=4):
+    # first resample the array to be purely linearly spaced in time
+    interpolant = interp1d(times_shift, arr, axis=axis)
+    arr_interp = interpolant(times_eq)
+
 
 #############################################################
 # ROUTINES FOR CHARACTERIZING/SORTING RAYLEIGH RAW DATA FILES
