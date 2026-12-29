@@ -839,10 +839,26 @@ def my_infft(times, arr_fft, axis=0):
     # return the original array
     return arr_orig
 
-def lowpass_filter(times, arr, fcut, order=4):
-    # first resample the array to be purely linearly spaced in time
-    interpolant = interp1d(times_shift, arr, axis=axis)
-    arr_interp = interpolant(times_eq)
+def lowpass_filter(times, arr, fcut=None, pcut=None, axis=0):
+    arr_fft, freq = my_nfft(times, arr, axis=axis, window=True)
+    # zero out the frequencies above fcut
+    if not pcut is None:
+        fcut = 2*np.pi/pcut
+    if fcut is None:
+        print ("lowpass_filter(): ERROR, you must set fcut or pcut")
+        sys.exit()
+
+    ifcut_neg = np.argmin(np.abs(freq + fcut))
+    ifcut_pos = np.argmin(np.abs(freq - fcut))
+    # zero out the frequencies outside the range
+    the_shape = np.ones(arr.ndim, dtype='int')
+    the_shape[axis] = len(freq)
+    frequency_filter = np.zeros(len(freq), dtype='complex')
+    frequency_filter[ifcut_neg:ifcut_pos+1] = 1.
+    frequency_filter = frequency_filter.reshape(the_shape)
+    arr_fft *= frequency_filter
+    arr_filter = my_infft(times, arr_fft, axis=axis)
+    return arr_filter
 
 
 #############################################################

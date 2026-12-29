@@ -25,7 +25,7 @@ dirname_stripped = strip_dirname(dirname)
 magnetism = clas0['magnetism']
 
 # defaults
-kw_default = dict({'rad': False, 'groupname': 'v', 'sampletag': '', 'the_file': None, 'isamplevals': np.array([0]), 'samplevals': None, 'rvals': None, 'qvals': 'all', 'ntot': 500, 'tavg': None, 'prepend': False, 'sub': False, 'xminmax': None, 'xmin': None, 'xmax': None, 'tkappa': False, 'minmaxs': None, 'iplots': None})
+kw_default = dict({'rad': False, 'groupname': 'v', 'sampletag': '', 'the_file': None, 'isamplevals': np.array([0]), 'samplevals': None, 'rvals': None, 'qvals': 'all', 'ntot': 500, 'tavg': None, 'prepend': False, 'sub': False, 'xminmax': None, 'xmin': None, 'xmax': None, 'tkappa': False, 'minmaxs': None, 'iplots': None, 'fcut': None, 'pcut': None})
 
 # also need make figure kw
 kw_make_figure_default.update(timey_fig_dimensions)
@@ -45,6 +45,19 @@ kw_make_figure = update_dict(kw_make_figure_default, clas)
 # might need two colorbars
 if not kw.ycut is None:  # need room for two colorbars
     kw_make_figure.sub_margin_right_inches *= 2
+    kw_make_figure.margin_top_inches += 1/4
+
+# might need to apply a lowpass filter
+lowpass = False
+if not kw.pcut is None: # pcut trumps fcut
+    lowpass = True
+    kw.fcut = 2*np.pi/kw.pcut
+elif not kw.fcut is None:
+    lowpass = True
+
+if lowpass:
+    kw.ntot = 'full' # make sure to use all available data when 
+    # applying lowpass filter
     kw_make_figure.margin_top_inches += 1/4
 
 # baseline time unit
@@ -134,7 +147,8 @@ if isall(kw.qvals):
 terms = []
 for qval in kw.qvals:
     qind = np.argmin(np.abs(qvals_avail - qval))
-    terms.append(vals[:, :, :, qind])
+    the_term = vals[:, :, :, qind]
+    terms.append(the_term)
 
 # determine titles
 if kw.titles is None:
@@ -188,6 +202,13 @@ else:
     times_thin = thin_data(times, kw.ntot)
     iters_thin = thin_data(iters, kw.ntot)
     print ("after thin_data: len(times) = %i" %len(times))
+
+# might need to apply a low pass filter
+if lowpass:
+    print (buff_line)
+    print ("applying a lowpass filter to the data, pcut=%1.3e" %kw.pcut)
+    for iterm in range(len(terms)):
+        terms[iterm] = np.real(lowpass_filter(times, terms[iterm], fcut=kw.fcut))
 
 
 # Loop over the desired levels and save plots
@@ -289,6 +310,8 @@ for isampleval in kw.isamplevals:
     maintitle += '\nm=0 (lon. avg.)'
     if not kw.ycut is None:
         maintitle += '\nycut = %1.3e' %kw.ycut
+    if lowpass:
+        maintitle += '\nlowpass filter applied: pcut = %1.3e' %kw.pcut
 
     margin_x = fpar['margin_left'] + fpar['sub_margin_left']
     margin_y = default_margin/fpar['height_inches']
