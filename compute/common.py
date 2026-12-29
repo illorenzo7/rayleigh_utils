@@ -840,7 +840,7 @@ def my_infft(times, arr_fft, axis=0):
     return arr_orig
 
 def lowpass_filter(times, arr, fcut=None, pcut=None, axis=0):
-    arr_fft, freq = my_nfft(times, arr, axis=axis, window=True)
+    arr_fft, freq = my_nfft(times, arr, axis=axis, window=False)
     # zero out the frequencies above fcut
     if not pcut is None:
         fcut = 2*np.pi/pcut
